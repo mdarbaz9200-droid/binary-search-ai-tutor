@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Search Lab — Socratic Visual Tracer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-elevated: #1a2333;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --low: #3b82f6;
+      --mid: #f59e0b;
+      --high: #a855f7;
+      --success: #10b981;
+      --danger: #f43f5e;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 16px 14px;
+      min-height: 100vh;
+    }
+
+    .container { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 12px; }
+
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .mode-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .mode-pill {
+      background: var(--surface-elevated);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mode-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .btn-concept {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .legend span { display: flex; align-items: center; gap: 5px; }
+    .dot-l { width: 8px; height: 8px; border-radius: 2px; background: var(--low); }
+    .dot-m { width: 8px; height: 8px; border-radius: 2px; background: var(--mid); }
+    .dot-h { width: 8px; height: 8px; border-radius: 2px; background: var(--high); }
+
+    .problem-box {
+      background: #0b111e;
+      border: 1px solid #1e2d47;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .target-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .btn-replay {
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-replay:hover:not(:disabled) { background: rgba(168, 85, 247, 0.28); }
+
+    .btn-step {
+      background: var(--surface-elevated);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      border-radius: 7px;
+    }
+
+    .replay-banner {
+      display: none;
+      margin-top: 10px;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #e9d5ff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .array-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 12px;
+    }
+
+    .cell {
+      position: relative;
+      background: var(--surface-elevated);
+      border: 1.5px solid #334155;
+      min-width: 52px;
+      padding: 10px 8px 6px;
+      border-radius: 8px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: all 0.35s ease;
+    }
+
+    .cell small {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .cell.discarded {
+      opacity: 0.26;
+      border-style: dashed;
+      transform: scale(0.95);
+    }
+
+    .cell.is-mid {
+      border-color: var(--mid);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .cell.is-found {
+      border-color: var(--success);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .ptr-tags {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+    }
+
+    .ptr-tag {
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .ptr-l { background: var(--low); }
+    .ptr-m { background: var(--mid); color: #090d16; }
+    .ptr-h { background: var(--high); }
+
+    .code-tracer {
+      margin-top: 12px;
+      background: #070b14;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    .code-line {
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #94a3b8;
+      white-space: pre;
+      transition: background 0.2s, color 0.2s;
+    }
+    .code-line.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      border-left: 2px solid var(--accent);
+    }
+
+    .bug-snippet {
+      display: none;
+      margin-top: 12px;
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #fecdd3;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    .question-text {
+      font-size: 0.89rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+    }
+
+    .badges-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #cbd5e1;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .custom-bar {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chat-box {
+      height: 235px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 12px;
+      max-width: 84%;
+      line-height: 1.5;
+      font-size: 0.91rem;
+      white-space: pre-wrap;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.tutor {
+      align-self: flex-start;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .misconception-pill {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+
+    .typing-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .summary-card {
+      background: rgba(6, 78, 59, 0.35);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      border-radius: 12px;
+      padding: 13px 16px;
+      animation: fadeSlide 0.25s ease-out;
+    }
+    .summary-card h3 { margin: 0 0 5px; color: #34d399; font-size: 0.96rem; }
+    .summary-card p { margin: 3px 0; font-size: 0.86rem; color: #d1fae5; line-height: 1.45; }
+
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="text"], input[type="number"] {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #0b111e;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent); }
+    #user-input { flex: 1; min-width: 210px; }
+
+    button {
+      padding: 10px 13px;
+      border: none;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-family: inherit;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-send { background: var(--accent); color: #090d16; }
+    .btn-solution { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .btn-retry { background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border); }
+    .btn-new { background: var(--success); color: #052e16; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 520px;
+      width: 100%;
+      padding: 18px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .modal-card h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent); }
+    .modal-card ul { margin: 8px 0 14px; padding-left: 18px; color: #cbd5e1; font-size: 0.88rem; line-height: 1.6; }
+    .modal-card code { background: #0b111e; padding: 1px 5px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header-row">
+        <h1><span class="live-dot"></span> Binary Search Visual Tracer</h1>
+        <div class="mode-pills" id="mode-pills">
+          <button class="mode-pill active" data-mode="standard" onclick="switchMode('standard')">Standard</button>
+          <button class="mode-pill" data-mode="absent" onclick="switchMode('absent')">Absent Target</button>
+          <button class="mode-pill" data-mode="bughunt" onclick="switchMode('bughunt')">Bug Hunt</button>
+          <button class="btn-concept" onclick="toggleConcept(true)">? Concept</button>
+        </div>
+        <div class="legend">
+          <span><i class="dot-l"></i> low</span>
+          <span><i class="dot-m"></i> mid</span>
+          <span><i class="dot-h"></i> high</span>
+        </div>
+      </div>
+
+      <div class="problem-box">
+        <div class="top-meta">
+          <div class="target-pill">target = <span id="target-val">23</span></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button class="btn-step" onclick="stepDemo(-1)" title="Previous Step">◀</button>
+            <button class="btn-replay" id="replay-btn" onclick="playVisualDemo()">▶ Watch Visual Demo</button>
+            <button class="btn-step" onclick="stepDemo(1)" title="Next Step">▶</button>
+            <button class="btn-retry" style="padding:5px 10px; font-size:0.78rem;" onclick="toggleCustom()">+ Custom Array</button>
+          </div>
+        </div>
+
+        <div class="replay-banner" id="replay-banner"></div>
+        <div class="array-row" id="array-cells"></div>
+
+        <div class="code-tracer" id="code-tracer">
+          <div class="code-line" data-line="1">1 | while (low &lt;= high) {</div>
+          <div class="code-line" data-line="2">2 |   const mid = Math.floor((low + high) / 2);</div>
+          <div class="code-line" data-line="3">3 |   if (arr[mid] === target) return mid;</div>
+          <div class="code-line" data-line="4">4 |   else if (arr[mid] &lt; target) low = mid + 1;</div>
+          <div class="code-line" data-line="5">5 |   else high = mid - 1;</div>
+          <div class="code-line" data-line="6">6 | } return -1;</div>
+        </div>
+
+        <pre class="bug-snippet" id="bug-snippet"></pre>
+        <div class="question-text" id="question-text"></div>
+
+        <div class="custom-bar" id="custom-bar">
+          <input type="text" id="custom-arr" placeholder="Sorted numbers: 4, 10, 18, 25, 39, 50" style="flex:1; min-width:190px;" />
+          <input type="number" id="custom-target" placeholder="Target" style="width:95px;" />
+          <button class="btn-send" onclick="applyCustom()">Load</button>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <div class="badges-group">
+          <span class="badge" id="turn-badge">Turn: 0/3</span>
+          <span class="badge" id="hint-badge">Hints: 0/2</span>
+          <span class="badge" id="status-badge">Active</span>
+          <span class="badge" id="score-badge">Solved: 0/0</span>
+          <span class="badge badge-warn" id="peek-badge" style="display:none;">Demo Peeked</span>
+        </div>
+        <span style="color: var(--muted);">Press Enter to send</span>
+      </div>
+    </div>
+
+    <div class="card chat-box" id="chat-box">
+      <div class="msg tutor">Walk me through your first step—what's the initial middle index and value, and which way do we go?</div>
+    </div>
+
+    <div id="summary-area" style="display:none;" class="summary-card">
+      <h3 id="summary-level"></h3>
+      <p id="summary-reason"></p>
+      <p id="summary-efficiency" style="color:#a7f3d0;"></p>
+      <p><strong>Next Step:</strong> <span id="summary-next"></span></p>
+    </div>
+
+    <div class="card controls">
+      <input type="text" id="user-input" placeholder="e.g., First mid is index 4 (16), since 16 < 23 we move low to 5..." />
+      <button class="btn-send" id="send-btn" onclick="sendMessage(false)">Send</button>
+      <button class="btn-solution" id="solution-btn" onclick="sendMessage(true)">Solution</button>
+      <button class="btn-retry" id="retry-btn" onclick="resetRun(false)">Retry Same</button>
+      <button class="btn-new" id="new-btn" onclick="resetRun(true)">New Problem</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="concept-modal" onclick="if(event.target===this) toggleConcept(false)">
+    <div class="modal-card">
+      <h2>Binary Search — Grounded Concept Card</h2>
+      <ul>
+        <li><strong>Prerequisite:</strong> Array must be sorted.</li>
+        <li><strong>Pointers:</strong> Start with <code>low = 0</code>, <code>high = arr.length - 1</code>.</li>
+        <li><strong>Mid:</strong> <code>mid = Math.floor((low + high) / 2)</code>.</li>
+        <li><strong>Shrink Half:</strong> If <code>arr[mid] &lt; target</code> → <code>low = mid + 1</code>; if <code>&gt;</code> → <code>high = mid - 1</code>.</li>
+        <li><strong>Complexity:</strong> <code>O(log n)</code> time, <code>O(1)</code> space.</li>
+        <li><strong>Common Bugs:</strong> Using <code>low = mid</code> (infinite loop) or <code>while (low &lt; high)</code> (misses final element).</li>
+      </ul>
+      <button class="btn-send" onclick="toggleConcept(false)" style="width:100%;">Got it</button>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_ID = localStorage.getItem('bs_sid') || (() => {
+      const id = 'bs-' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('bs_sid', id);
+      return id;
+    })();
+
+    const savedStats = JSON.parse(localStorage.getItem('bs_stats') || '{"solved":0,"attempts":0}');
+    const chatBox = document.getElementById('chat-box');
+    const inputEl = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+    const solutionBtn = document.getElementById('solution-btn');
+    const summaryArea = document.getElementById('summary-area');
+    const replayBanner = document.getElementById('replay-banner');
+
+    let currentArray = [];
+    let currentTraceSteps = [];
+    let lastState = null;
+    let currentMode = 'standard';
+    let isReplaying = false;
+    let replayRunId = 0;
+    let stepIndex = -1;
+    let demoPeeked = false;
+
+    function toggleConcept(show) {
+      document.getElementById('concept-modal').style.display = show ? 'flex' : 'none';
+    }
+
+    function apiFetch(url, options = {}) {
+      return fetch(url, {
+        ...options,
+        headers: { ...(options.headers || {}), 'x-session-id': SESSION_ID }
+      });
+    }
+
+    function highlightCodeLine(lineNum) {
+      document.querySelectorAll('#code-tracer .code-line').forEach((el) => {
+        el.classList.toggle('active', Number(el.dataset.line) === lineNum);
+      });
+    }
+
+    function renderProblemUI(problem) {
+      currentMode = problem.mode;
+      document.getElementById('target-val').textContent = problem.target;
+      document.getElementById('question-text').textContent = problem.question;
+
+      const bugBox = document.getElementById('bug-snippet');
+      const codeTracer = document.getElementById('code-tracer');
+      if (problem.bugSnippet) {
+        bugBox.style.display = 'block';
+        bugBox.textContent = problem.bugSnippet;
+        codeTracer.style.display = 'none';
+      } else {
+        bugBox.style.display = 'none';
+        codeTracer.style.display = 'block';
+      }
+
+      document.querySelectorAll('.mode-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === problem.mode);
+      });
+    }
+
+    function renderArray(arr, pointers = { low: 0, mid: null, high: arr.length - 1 }, isFound = false) {
+      currentArray = arr;
+      const { low, mid, high } = pointers;
+      document.getElementById('array-cells').innerHTML = arr.map((val, idx) => {
+        const isDiscarded = idx < low || idx > high;
+        const isMid = mid === idx;
+        const tags = [];
+        if (low === idx) tags.push('<span class="ptr-tag ptr-l">L</span>');
+        if (mid === idx) tags.push('<span class="ptr-tag ptr-m">M</span>');
+        if (high === idx) tags.push('<span class="ptr-tag ptr-h">H</span>');
+
+        return `
+          <div class="cell ${isDiscarded ? 'discarded' : ''} ${isMid ? (isFound ? 'is-found' : 'is-mid') : ''}">
+            ${tags.length ? `<div class="ptr-tags">${tags.join('')}</div>` : ''}
+            ${val}
+            <small>[${idx}]</small>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateBadges(state, stats) {
+      lastState = state;
+      document.getElementById('turn-badge').textContent = `Turn: ${state.turnCount}/3`;
+      document.getElementById('hint-badge').textContent = `Hints: ${state.hintCount}/2`;
+      if (stats && (stats.attempts > 0 || savedStats.attempts === 0)) {
+        const merged = {
+          solved: Math.max(stats.solved, savedStats.solved),
+          attempts: Math.max(stats.attempts, savedStats.attempts)
+        };
+        localStorage.setItem('bs_stats', JSON.stringify(merged));
+        document.getElementById('score-badge').textContent = `Solved: ${merged.solved}/${merged.attempts}`;
+      } else {
+        document.getElementById('score-badge').textContent = `Solved: ${savedStats.solved}/${savedStats.attempts}`;
+      }
+      document.getElementById('peek-badge').style.display = (demoPeeked || state.demoPeeked) ? 'inline-block' : 'none';
+      const isDone = state.status === 'completed';
+      document.getElementById('status-badge').textContent = isDone ? 'Completed' : 'Active';
+      inputEl.disabled = isDone;
+      sendBtn.disabled = isDone;
+      solutionBtn.disabled = isDone;
+      if (state.pointers) renderArray(currentArray, state.pointers);
+      if (state.activeCodeLine) highlightCodeLine(state.activeCodeLine);
+    }
+
+    async function loadState() {
+      const res = await apiFetch('/api/state');
+      const data = await res.json();
+      currentTraceSteps = data.traceSteps || [];
+      renderProblemUI(data.problem);
+      renderArray(data.problem.array, data.state.pointers);
+      updateBadges(data.state, data.stats);
+    }
+
+    function appendMsg(role, text, animate = false, misconception = '') {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      chatBox.appendChild(div);
+
+      if (role === 'tutor' && misconception) {
+        const tag = document.createElement('div');
+        tag.className = 'misconception-pill';
+        tag.textContent = `⚠ ${misconception}`;
+        div.appendChild(tag);
+        div.appendChild(document.createElement('br'));
+      }
+
+      const span = document.createElement('span');
+      div.appendChild(span);
+
+      if (!animate) {
+        span.textContent = text;
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return;
+      }
+
+      const words = text.split(' ');
+      let i = 0;
+      const timer = setInterval(() => {
+        span.textContent += (i === 0 ? '' : ' ') + words[i];
+        chatBox.scrollTop = chatBox.scrollHeight;
+        i++;
+        if (i >= words.length) clearInterval(timer);
+      }, 16);
+    }
+
+    function showTyping() {
+      const div = document.createElement('div');
+      div.className = 'msg tutor';
+      div.id = 'typing-indicator';
+      div.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function removeTyping() {
+      const el = document.getElementById('typing-indicator');
+      if (el) el.remove();
+    }
+
+    function markPeekedIfActive() {
+      if (lastState && lastState.status === 'active') {
+        demoPeeked = true;
+        document.getElementById('peek-badge').style.display = 'inline-block';
+      }
+    }
+
+    function stepDemo(delta) {
+      if (isReplaying || !currentTraceSteps.length) return;
+      markPeekedIfActive();
+      stepIndex = Math.max(0, Math.min(currentTraceSteps.length - 1, stepIndex + delta));
+      const s = currentTraceSteps[stepIndex];
+      replayBanner.style.display = 'block';
+      replayBanner.textContent = `${s.note}  (${currentTraceSteps.length} steps vs ${currentArray.length} linear)`;
+      renderArray(currentArray, { low: s.low, mid: s.mid, high: s.high }, s.found);
+      highlightCodeLine(s.codeLine);
+    }
+
+    async function playVisualDemo() {
+      if (isReplaying || !currentTraceSteps.length) return;
+      isReplaying = true;
+      markPeekedIfActive();
+      const myRunId = ++replayRunId;
+      const btn = document.getElementById('replay-btn');
+      btn.disabled = true;
+      btn.textContent = '⏸ Playing Demo...';
+      replayBanner.style.display = 'block';
+
+      for (let i = 0; i < currentTraceSteps.length; i++) {
+        if (myRunId !== replayRunId) return;
+        stepIndex = i;
+        const s = currentTraceSteps[i];
+        replayBanner.textContent = `${s.note}  (${currentTraceSteps.length} steps vs ${currentArray.length} linear)`;
+        renderArray(currentArray, { low: s.low, mid: s.mid, high: s.high }, s.found);
+        highlightCodeLine(s.codeLine);
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+
+      if (myRunId !== replayRunId) return;
+      if (lastState && lastState.status === 'active') {
+        await new Promise((r) => setTimeout(r, 900));
+        if (myRunId === replayRunId) {
+          replayBanner.style.display = 'none';
+          stepIndex = -1;
+          renderArray(currentArray, lastState.pointers);
+          highlightCodeLine(lastState.activeCodeLine || 2);
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = '▶ Replay Demo';
+      isReplaying = false;
+    }
+
+    function toggleCustom() {
+      const bar = document.getElementById('custom-bar');
+      bar.style.display = bar.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    async function applyCustom() {
+      const raw = document.getElementById('custom-arr').value;
+      const targetRaw = document.getElementById('custom-target').value.trim();
+      const target = Number(targetRaw);
+      const nums = raw.split(',').map((n) => Number(n.trim())).filter((n) => !Number.isNaN(n));
+      if (nums.length < 3 || targetRaw === '' || Number.isNaN(target)) {
+        alert('Enter at least 3 comma-separated numbers and a valid target.');
+        return;
+      }
+      await resetRun(false, nums, target, 'custom');
+      document.getElementById('custom-bar').style.display = 'none';
+    }
+
+    function switchMode(mode) {
+      resetRun(true, null, null, mode);
+    }
+
+    async function sendMessage(showSolution = false) {
+      const text = inputEl.value.trim();
+      if (!showSolution && !text) return;
+
+      appendMsg('user', showSolution ? 'Show worked solution' : text, false);
+      inputEl.value = '';
+      sendBtn.disabled = true;
+      solutionBtn.disabled = true;
+      showTyping();
+
+      try {
+        const res = await apiFetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, showSolution, demoPeeked })
+        });
+        const data = await res.json();
+        removeTyping();
+        if (data.traceSteps) currentTraceSteps = data.traceSteps;
+        appendMsg('tutor', data.reply, true, data.misconception);
+        updateBadges(data.state, data.stats);
+
+        if (data.summary) {
+          document.getElementById('summary-level').textContent = `Assessment: ${data.summary.understandingLevel}`;
+          document.getElementById('summary-reason').textContent = data.summary.explanation;
+          document.getElementById('summary-efficiency').textContent = data.summary.efficiency || '';
+          document.getElementById('summary-next').textContent = data.summary.nextStep;
+          summaryArea.style.display = 'block';
+        }
+      } catch (err) {
+        removeTyping();
+        appendMsg('tutor', 'Connection hiccup—try sending that again.', false);
+        sendBtn.disabled = false;
+        solutionBtn.disabled = false;
+      }
+    }
+
+    async function resetRun(newProblem = false, customArray = null, customTarget = null, mode = currentMode) {
+      replayRunId++;
+      isReplaying = false;
+      stepIndex = -1;
+      demoPeeked = false;
+      const btn = document.getElementById('replay-btn');
+      btn.disabled = false;
+      btn.textContent = '▶ Watch Visual Demo';
+      replayBanner.style.display = 'none';
+
+      const res = await apiFetch('/api/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, newProblem, customArray, customTarget })
+      });
+      const data = await res.json();
+      currentTraceSteps = data.traceSteps || [];
+      renderProblemUI(data.problem);
+      renderArray(data.problem.array, data.state.pointers);
+      chatBox.innerHTML = data.problem.mode === 'bughunt'
+        ? '<div class="msg tutor">Check the highlighted buggy code above—what breaks when low and high get close?</div>'
+        : '<div class="msg tutor">Walk me through your first step—what\'s the initial middle index and value, and which way do we go?</div>';
+      summaryArea.style.display = 'none';
+      updateBadges(data.state, data.stats);
+      inputEl.focus();
+    }
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !sendBtn.disabled) sendMessage(false);
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
